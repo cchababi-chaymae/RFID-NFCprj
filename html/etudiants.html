@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Étudiants | Smart TP</title>
+    <link rel="stylesheet" href="../css/etudiantes.css"> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<header class="topbar">ESTK Presence_System</header>
+
+<div class="layout">
+    <aside class="sidebar">
+        <a href="#"><i class="fa fa-chart-line"></i> Dashboard</a>
+        <a href="etudiants.html" class="active"><i class="fa fa-users"></i> Étudiants</a>
+        <a href="#"><i class="fa fa-clock"></i> Présences</a>
+    </aside>
+
+    <main class="content">
+        <div class="header-content">
+            <h2 id="titleHeader"></h2>
+            <button class="add" onclick="showForm()">➕ Ajouter Étudiant</button>
+        </div>
+
+        <form id="studentForm">
+            <div class="form-group"><span>Nom :</span><input name="nom" required></div>
+            <div class="form-group"><span>Prénom :</span><input name="prenom" required></div>
+            <div class="form-group"><span>CNE :</span><input name="cne" required></div>
+            <div class="form-group"><span>Code UID :</span><input name="code_uid" required></div>
+            <div class="form-group"><span>Filière :</span><input name="filiere" id="inp_filiere" required></div>
+            <div class="form-group"><span>Groupe :</span><input name="groupe" required></div>
+            <div class="form-group"><span>N° Dossier :</span><input name="num_dossier" required></div>
+            <div class="form-group"><span>Année :</span><input name="annee" id="inp_annee" required></div>
+            <div class="form-group"><span>Apogée :</span><input name="apogee" required></div>
+            <div class="form-group"><span>Photo :</span><input type="file" name="photo"></div>
+            <button type="submit" class="save-btn">Enregistrer Étudiant</button>
+        </form>
+
+        <div class="controls">
+            <input type="text" id="searchInput" placeholder="Recherche par nom ou CNE...">
+            <button class="btn" onclick="fetchStudents()">Actualiser</button>
+        </div>
+
+        <div id="cards" class="cards-container"></div>
+    </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.0/axios.min.js"></script>
+<script>
+const container = document.getElementById("cards");
+const form = document.getElementById("studentForm");
+let students = [];
+
+const params = new URLSearchParams(window.location.search);
+const filiereParam = params.get("filiere");
+const anneeParam = params.get("annee");
+if(filiereParam) document.getElementById('inp_filiere').value = filiereParam;
+if(anneeParam) document.getElementById('inp_annee').value = anneeParam;
+
+function showForm(){ form.style.display = form.style.display === "none" ? "block" : "none"; }
+
+async function fetchStudents(){
+    try {
+        const res = await axios.get('http://127.0.0.1:5000/api/students');
+        students = res.data;
+        if(filiereParam || anneeParam) {
+            students = students.filter(s => {
+                const matchFiliere = !filiereParam || s.filiere === filiereParam;
+                const matchAnnee = !anneeParam || String(s.annee) === String(anneeParam);
+                return matchFiliere && matchAnnee;
+            });
+        }
+        renderCards(students);
+    } catch(err) { console.error("Erreur Fetch:", err); }
+}
+
+function renderCards(list){
+    container.innerHTML = '';
+    list.forEach(s => {
+        const photoUrl = s.photo ? s.photo : 'https://via.placeholder.com/120';
+        container.innerHTML += `
+        <div class="card">
+            <img src="${photoUrl}" alt="Photo">
+            <p><strong>${s.nom.toUpperCase()} ${s.prenom}</strong></p>
+            <p>CNE: ${s.cne}</p>
+            <p>UID: ${s.code_uid}</p>
+            <p>Filière: ${s.filiere} (${s.annee})</p>
+            <p>Dossier: ${s.num_dossier}</p>
+            <span class="status">ACTIF</span>
+        </div>`;
+    });
+}
+
+form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    const formData = new FormData(this);
+    try {
+        const res = await axios.post('http://127.0.0.1:5000/api/add_student', formData);
+        alert("✅ " + res.data.message);
+        this.reset();
+        form.style.display = "none";
+        fetchStudents();
+    } catch (err) {
+        let errorMsg = "Erreur de connexion";
+        if(err.response && err.response.data && err.response.data.error) errorMsg = err.response.data.error;
+        alert("❌ " + errorMsg);
+        console.log("Erreur Detail:", err);
+    }
+});
+
+document.getElementById("searchInput").addEventListener("input", function(){
+    const val = this.value.toLowerCase();
+    const filtered = students.filter(s => s.nom.toLowerCase().includes(val) || s.cne.toLowerCase().includes(val));
+    renderCards(filtered);
+});
+
+fetchStudents();
+</script>
+
+</body>
+</html>

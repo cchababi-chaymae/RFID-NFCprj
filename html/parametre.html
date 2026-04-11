@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paramètres | Smart TP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-body: linear-gradient(135deg, #0f172a, #1e293b);
+            --bg-sidebar: #111827;
+            --bg-card: #1e293b;
+            --text-main: white;
+            --accent: #38bdf8;
+            --bg-input: #020617;
+        }
+
+        /* Light Mode Classes (will be toggled by JS) */
+        body.light-mode {
+            --bg-body: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            --bg-sidebar: #ffffff;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --accent: #0284c7;
+            --bg-input: #f8fafc;
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        body {
+            background: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR (L-fenetre li f jnb) */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-sidebar);
+            padding: 25px;
+            position: fixed;
+            height: 100vh;
+            border-right: 1px solid rgba(255,255,255,0.05);
+            z-index: 1000;
+        }
+
+        body.light-mode .sidebar {
+            border-right: 1px solid #cbd5e1;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .sidebar-header img {
+            width: 120px;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 5px var(--accent));
+        }
+
+        .sidebar-header div {
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 18px;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 15px;
+            margin: 8px 0;
+            text-decoration: none;
+            color: #94a3b8;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar a i { width: 20px; font-size: 18px; }
+
+        .sidebar a:hover, .sidebar a.active {
+            background: var(--accent);
+            color: #020617;
+            transform: translateX(8px);
+            font-weight: bold;
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            flex: 1;
+            margin-left: 260px;
+            padding: 40px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .profile-badge {
+            background: var(--bg-card);
+            padding: 10px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* SETTINGS GRID */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+        }
+
+        .settings-card {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        body.light-mode .settings-card {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .settings-card h2 {
+            font-size: 18px;
+            color: var(--accent);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: var(--bg-input);
+            color: var(--text-main);
+            outline: none;
+        }
+
+        body.light-mode .form-group input, 
+        body.light-mode .form-group select {
+            border: 1px solid #cbd5e1;
+        }
+
+        /* TOGGLE SWITCH STYLE */
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #475569;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px; width: 18px;
+            left: 4px; bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        /* SAVE BUTTON */
+        .btn-save {
+            grid-column: 1 / -1;
+            background: var(--accent);
+            color: #020617;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto;
+            transition: 0.3s;
+        }
+
+        .btn-save:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--accent);
+        }
+
+        /* NOTIFICATION */
+        #toast {
+            position: fixed;
+            bottom: 20px; right: 20px;
+            background: #00ff88;
+            color: #020617;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    </style>
+</head>
+
+<body class="dark-mode" id="appBody">
+
+<div class="sidebar">
+    <div class="sidebar-header">
+        <img src="../static/uploads/logo_estk.webp" alt="Logo" onerror="this.src='https://via.placeholder.com/120x40?text=ESTK'">
+        <div>SMART TP</div>
+    </div>
+    <a href="dashboard.html"><i class="fa fa-chart-line"></i> Dashboard</a>
+    <a href="students_filter.html"><i class="fa fa-users"></i> Étudiants</a>
+    <a href="emploi_filter.html"><i class="fa fa-calendar-alt"></i> Emploi du temps</a>
+    <a href="salles.html"><i class="fa fa-desktop"></i> Salles</a>
+    <a href="rfid_cards.html"><i class="fa fa-id-card"></i> Cartes RFID</a>
+    <a href="#" class="active"><i class="fa fa-cog"></i> Paramètres</a>
+</div>
+
+<div class="main">
+    <div class="header">
+        <h1>Configuration du Système</h1>
+        <div class="profile-badge">
+            <i class="fa fa-user-shield" style="color: var(--accent);"></i>
+            <span>Admin Root</span>
+        </div>
+    </div>
+
+    <form id="settingsForm">
+        <div class="settings-grid">
+            
+            <div class="settings-card">
+                <h2><i class="fa fa-palette"></i> Apparence & Langue</h2>
+                <div class="setting-item">
+                    <span>Mode Sombre (Dark Mode)</span>
+                    <label class="switch">
+                        <input type="checkbox" id="themeToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>Langue de l'interface</label>
+                    <select id="langSelect">
+                        <option value="fr">Français</option>
+                        <option value="en">Anglais</option>
+                        <option value="ar">العربية</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Nom de l'application</label>
+                    <input type="text" value="ESTK Presence System v3">
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <h2><i class="fa fa-shield-alt"></i> Sécurité</h2>
+                <div class="form-group">
+                    <label>Mot de passe Admin</label>
+                    <input type="password" placeholder="••••••••••••">
+                </div>
+                <div class="setting-item">
+                    <span>Double Authentification (2FA)</span>
+                    <label class="switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>Délai d'expiration session (min)</label>
+                    <input type="number" value="30">
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <h2><i class="fa fa-bell"></i> Notifications</h2>
+                <div class="setting-item">
+                    <span>Alertes Absence (Email)</span>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <span>Rapports Journaliers SMS</span>
+                    <label class="switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <span>Notifications Système</span>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <h2><i class="fa fa-microchip"></i> Matériel & Salles</h2>
+                <div class="form-group">
+                    <label>Fréquence de scan RFID (ms)</label>
+                    <input type="number" value="500">
+                </div>
+                <div class="setting-item">
+                    <span>Auto-enregistrement Étudiants</span>
+                    <label class="switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <span>Activation Caméras IA</span>
+                    <label class="switch">
+                        <input type="checkbox" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+        </div>
+
+        <button type="button" class="btn-save" onclick="saveSettings()">
+            <i class="fa fa-save"></i> Enregistrer les modifications
+        </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 30px; color: #64748b; font-size: 13px;">
+        © 2026 Smart TP System - École Supérieure de Technologie Kelaâ Sraghna
+    </div>
+</div>
+
+<div id="toast">✅ Paramètres enregistrés avec succès !</div>
+
+<script>
+    // Logic dyal Dark Mode
+    const themeToggle = document.getElementById('themeToggle');
+    const body = document.getElementById('appBody');
+
+    themeToggle.addEventListener('change', () => {
+        if (themeToggle.checked) {
+            body.classList.remove('light-mode');
+            body.classList.add('dark-mode');
+        } else {
+            body.classList.remove('dark-mode');
+            body.classList.add('light-mode');
+        }
+    });
+
+    // Logic dyal Langue (Simulé)
+    const langSelect = document.getElementById('langSelect');
+    langSelect.addEventListener('change', (e) => {
+        alert("La langue a été changée en : " + e.target.value.toUpperCase());
+    });
+
+    // Save Settings Function
+    function saveSettings() {
+        const toast = document.getElementById('toast');
+        toast.style.display = 'block';
+        
+        // Vibration pour mobile (optional)
+        if(navigator.vibrate) navigator.vibrate(50);
+
+        setTimeout(() => {
+            toast.style.display = 'none';
+        }, 3000);
+    }
+</script>
+
+</body>
+</html>

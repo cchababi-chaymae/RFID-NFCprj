@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart TP Dashboard | ESTK</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            background: #111827;
+            padding: 25px;
+            position: fixed;
+            height: 100vh;
+            border-right: 1px solid #1e293b;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .sidebar-header img {
+            width: 120px;
+            height: auto;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 5px #38bdf8);
+        }
+
+        .sidebar-header div {
+            color: #38bdf8;
+            font-weight: bold;
+            font-size: 16px;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            margin: 10px 0;
+            text-decoration: none;
+            color: #cbd5e1;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar a i {
+            width: 20px;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .sidebar a:hover {
+            background: #1e293b;
+            color: #38bdf8;
+            transform: translateX(8px);
+        }
+
+        .sidebar a.active {
+            background: #1e293b;
+            color: #38bdf8;
+            border-left: 4px solid #38bdf8;
+            font-weight: bold;
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            flex: 1;
+            margin-left: 260px; /* Space for fixed sidebar */
+            padding: 40px;
+        }
+
+        /* TOPBAR */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .top-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .topbar input {
+            padding: 10px 15px;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            background: #020617;
+            color: white;
+            outline: none;
+            width: 250px;
+        }
+
+        #date {
+            background: #1e293b;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #38bdf8;
+        }
+
+        .notif {
+            background: rgba(0, 255, 136, 0.1);
+            border-left: 4px solid #00ff88;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        /* CARDS */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #020617;
+            padding: 25px;
+            border-radius: 20px;
+            text-align: left;
+            border: 1px solid #1e293b;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            border-color: #38bdf8;
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: #94a3b8;
+            font-size: 14px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .card h2 {
+            color: #00ff88;
+            font-size: 32px;
+        }
+
+        /* PROGRESS BAR */
+        .progress {
+            background: #1e293b;
+            height: 10px;
+            border-radius: 10px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #38bdf8);
+            width: 0%;
+            transition: width 1s ease-in-out;
+        }
+
+        /* CHARTS SECTION */
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .chart {
+            background: #020617;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #1e293b;
+        }
+
+        /* TABLE SECTION */
+        .table-box {
+            margin-top: 30px;
+            background: #020617;
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid #1e293b;
+        }
+
+        .table-box h3 {
+            margin-bottom: 20px;
+            color: #38bdf8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            color: #94a3b8;
+            padding: 15px;
+            border-bottom: 2px solid #1e293b;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #1e293b;
+            color: #cbd5e1;
+        }
+
+        tr:hover {
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        /* Chart Colors Config */
+        canvas {
+            max-height: 250px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-header">
+        <img src="../static/uploads/logo_estk.webp" alt="Logo ESTK" onerror="this.src='https://via.placeholder.com/150x50?text=ESTK+LOGO'">
+        <div>ESTK PRESENCE</div>
+    </div>
+    <a href="dashboard.html" class="active"><i class="fa fa-chart-line"></i> Dashboard</a>
+    <a href="students_filter.html"><i class="fa fa-users"></i> Étudiants</a>
+    <a href="emploi_filter.html"><i class="fa fa-calendar-alt"></i> Emploi du temps</a>
+    <a href="salles.html"><i class="fa fa-desktop"></i> Salles</a>
+    <a href="rfid_cards.html"><i class="fa fa-id-card"></i> Cartes RFID</a>
+    <a href="parametre.html"><i class="fa fa-cog"></i> Paramètres</a>
+</div>
+
+<div class="main">
+    <div class="topbar">
+        <h2>Bonjour, <span style="color: #38bdf8;">Chama</span> 👋</h2>
+        <div class="top-right">
+            <input type="text" placeholder="🔍 Rechercher un étudiant...">
+            <span id="date"></span>
+        </div>
+    </div>
+
+    <div class="notif">
+        <i class="fa fa-info-circle"></i> Activité système en temps réel : Connecté au serveur Flask.
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Étudiants</h3>
+            <h2 id="total">0</h2>
+        </div>
+        <div class="card">
+            <h3>Salles Actives</h3>
+            <h2 id="salles">0</h2>
+        </div>
+        <div class="card">
+            <h3>Utilisation PC</h3>
+            <h2 id="pcs">0%</h2>
+            <div class="progress"><div id="bar" class="bar"></div></div>
+        </div>
+    </div>
+
+    <div class="charts">
+        <div class="chart"><h4>Répartition par Filière</h4><canvas id="chart1"></canvas></div>
+        <div class="chart"><h4>Étudiants par Groupe</h4><canvas id="chart2"></canvas></div>
+        <div class="chart"><h4>Modules par Jour</h4><canvas id="chart3"></canvas></div>
+    </div>
+
+    <div class="table-box">
+        <h3><i class="fa fa-history"></i> Derniers Étudiants Enregistrés</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nom & Prénom</th>
+                    <th>Filière</th>
+                    <th>Année</th>
+                </tr>
+            </thead>
+            <tbody id="table">
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Global Chart Config for Dark Theme
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.borderColor = '#1e293b';
+
+    fetch("http://127.0.0.1:5000/api/dashboard")
+    .then(res => res.json())
+    .then(data => {
+        
+        // KPI Updates
+        document.getElementById("total").innerText = data.total_students;
+        
+        let actives = data.salles_status.filter(x => x[0] == "ACTIVE");
+        document.getElementById("salles").innerText = actives.length ? actives[0][1] : 0;
+
+        let used = data.pcs[1];
+        let total = data.pcs[0];
+        let percent = total > 0 ? Math.round((used / total) * 100) : 0;
+
+        document.getElementById("pcs").innerText = percent + "%";
+        document.getElementById("bar").style.width = percent + "%";
+
+        // Date Display
+        document.getElementById("date").innerText = new Date().toLocaleDateString('fr-FR', { 
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+        });
+
+        // Table Injection
+        let table = document.getElementById("table");
+        table.innerHTML = ""; // Clear existing
+        data.students.forEach(s => {
+            table.innerHTML += `
+            <tr>
+                <td><i class="fa fa-user-circle"></i> ${s[0]}</td>
+                <td><span style="color:#38bdf8">${s[1]}</span></td>
+                <td>${s[2]}</td>
+            </tr>`;
+        });
+
+        // Chart 1: Pie
+        new Chart(document.getElementById("chart1"), {
+            type: "doughnut",
+            data: {
+                labels: data.filiere.map(x => x[0]),
+                datasets: [{
+                    data: data.filiere.map(x => x[1]),
+                    backgroundColor: ['#38bdf8', '#00ff88', '#fbbf24', '#f87171', '#818cf8']
+                }]
+            },
+            options: { plugins: { legend: { position: 'bottom' } } }
+        });
+
+        // Chart 2: Bar
+        new Chart(document.getElementById("chart2"), {
+            type: "bar",
+            data: {
+                labels: data.groupe.map(x => x[0]),
+                datasets: [{
+                    label: 'Étudiants',
+                    data: data.groupe.map(x => x[1]),
+                    backgroundColor: '#38bdf8'
+                }]
+            }
+        });
+
+        // Chart 3: Line
+        new Chart(document.getElementById("chart3"), {
+            type: "line",
+            data: {
+                labels: data.modules_par_jour.map(x => x[0]),
+                datasets: [{
+                    label: 'Nombre de modules',
+                    data: data.modules_par_jour.map(x => x[1]),
+                    borderColor: '#00ff88',
+                    tension: 0.4,
+                    fill: true,
+                    backgroundColor: 'rgba(0, 255, 136, 0.1)'
+                }]
+            }
+        });
+    })
+    .catch(err => console.error("Erreur API:", err));
+</script>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Emploi du temps</title>
+</head>
+
+<body style="background:#0f172a;color:white;font-family:Arial">
+
+<h2 id="title"></h2>
+
+<table border="1" width="100%" style="color:white">
+<thead>
+<tr>
+<th>Jour</th>
+<th>Horaire</th>
+<th>Module</th>
+<th>Prof</th>
+<th>Salle</th>
+</tr>
+</thead>
+
+<tbody id="body"></tbody>
+</table>
+
+<script>
+
+function getParams(){
+    const url = new URL(window.location.href);
+    return {
+        filiere: url.searchParams.get("filiere") || "ID",
+        annee: url.searchParams.get("annee") || "1"
+    };
+}
+
+async function load(){
+    const p = getParams();
+
+    document.getElementById("title").innerText =
+        "Emploi: " + p.filiere + " - " + p.annee;
+
+    const res = await fetch(`http://127.0.0.1:5000/api/emploi?filiere=${p.filiere}&annee=${p.annee}`);
+    const data = await res.json();
+
+    const body = document.getElementById("body");
+    body.innerHTML = "";
+
+    if(data.length === 0){
+        body.innerHTML = "<tr><td colspan='5'>Aucun résultat</td></tr>";
+        return;
+    }
+
+    data.forEach(e=>{
+        body.innerHTML += `
+        <tr>
+            <td>${e.jour}</td>
+            <td>${e.heure_debut.substring(0,5)} - ${e.heure_fin.substring(0,5)}</td>
+            <td>${e.module}</td>
+            <td>${e.prof}</td>
+            <td>${e.salle}</td>
+        </tr>
+        `;
+    });
+}
+
+load();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Filtrer Étudiants | ESTK</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            min-height: 100vh;
+        }
+
+        /* TOPBAR */
+        .topbar {
+            height: 60px;
+            background: #020617;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #38bdf8;
+            font-weight: bold;
+            border-bottom: 1px solid #1e293b;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        /* LAYOUT */
+        .layout {
+            display: flex;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            background: #111827;
+            padding: 25px;
+            position: fixed;
+            height: 100vh;
+            border-right: 1px solid #1e293b;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .sidebar-header img {
+            width: 120px;
+            height: auto;
+            margin-bottom: 10px;
+        }
+
+        .sidebar-header div {
+            color: #38bdf8;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            margin: 8px 0;
+            text-decoration: none;
+            color: #cbd5e1;
+            border-radius: 10px;
+            transition: .3s;
+        }
+
+        .sidebar a i {
+            width: 20px;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .sidebar a:hover {
+            background: #1e293b;
+            color: #38bdf8;
+            transform: translateX(8px);
+        }
+
+        .sidebar a.active {
+            background: #1e293b;
+            color: #38bdf8;
+            border-left: 4px solid #38bdf8;
+            font-weight: bold;
+        }
+
+        /* CONTENT AREA */
+        .content {
+            flex: 1;
+            margin-left: 260px; /* Space for sidebar */
+            padding: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            align-content: start;
+        }
+
+        /* HEADER SECTION IN CONTENT */
+        .content-header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        /* CARD STYLE */
+        .card-link {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .filter-card {
+            background: #020617;
+            height: 200px;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            border: 1px solid #1e293b;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .filter-card:hover {
+            transform: translateY(-8px);
+            border-color: #38bdf8;
+            box-shadow: 0 15px 30px rgba(56, 189, 248, 0.1);
+        }
+
+        .filter-card i {
+            font-size: 45px;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.05);
+            padding: 20px;
+            border-radius: 50%;
+        }
+
+        .filter-card span {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #cbd5e1;
+        }
+
+        .filter-card small {
+            color: #94a3b8;
+            display: block;
+            font-weight: normal;
+            margin-top: 4px;
+        }
+
+        /* BUTTON */
+        .add-student {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .add-student a {
+            background: #38bdf8;
+            color: #020617;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+
+        .add-student a:hover {
+            transform: scale(1.05);
+            background: #7dd3fc;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <i class="fa fa-university" style="margin-right: 10px;"></i> ESTK Presence_System 
+</header>
+
+<div class="layout">
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="../static/uploads/logo_estk.webp" alt="Logo ESTK" onerror="this.src='https://via.placeholder.com/150x50?text=ESTK'">
+            <div>ESTK SYSTEM</div>
+        </div>
+        <a href="dashboard.html"><i class="fa fa-chart-line"></i> Dashboard</a>
+        <a href="students_filter.html" class="active"><i class="fa fa-users"></i> Étudiants</a>
+        <a href="emploi_filter.html"><i class="fa fa-calendar"></i> Emploi du temps</a>
+        <a href="salles.html"><i class="fa fa-desktop"></i> Salles</a>
+        <a href="rfid_cards.html"><i class="fa fa-id-card"></i> Cartes RFID</a>
+        <a href="parametre.html"><i class="fa fa-cog"></i> Paramètres</a>
+    </div>
+
+    <main class="content">
+
+        <div class="content-header">
+            <h2 style="font-size: 24px;">Filières & Niveaux</h2>
+        </div>
+
+        <div class="add-student">
+            <a href="etudiants.html">
+                <i class="fa fa-list"></i> Voir Tous les Étudiants
+            </a>
+        </div>
+
+        <a href="/emploi?filiere=ID&annee=1" class="card-link">
+            <div class="filter-card">
+                <i class="fa fa-database"></i>
+                <span>Ingénierie des données<br><small>1ère année</small></span>
+            </div>
+        </a>
+
+        <a href="emploi.html" class="card-link">
+            <div class="filter-card">
+                <i class="fa fa-database"></i>
+                <span>Ingénierie des données<br><small>2ème année</small></span>
+            </div>
+        </a>
+
+        <a href="etudiants.html?filiere=ID&annee=Licence" class="card-link">
+            <div class="filter-card">
+                <i class="fa fa-graduation-cap"></i>
+                <span>Ingénierie des données<br><small>Licence</small></span>
+            </div>
+        </a>
+
+        <a href="etudiants.html?filiere=RCI&annee=1" class="card-link">
+            <div class="filter-card">
+                <i class="fa fa-shield-halved"></i>
+                <span>Réseau & Cybersécurité<br><small>1ère année</small></span>
+            </div>
+        </a>
+
+        <a href="etudiants.html?filiere=RCI&annee=2" class="card-link">
+            <div class="filter-card">
+                <i class="fa fa-shield-halved"></i>
+                <span>Réseau & Cybersécurité<br><small>2ème année</small></span>
+            </div>
+        </a>
+
+        <a href="etudiants.html?filiere=RCI&annee=Licence" class="card-link">
+            <div class="filter-card">
+                <i class="fa fa-graduation-cap"></i>
+                <span>Réseau & Cybersécurité<br><small>Licence</small></span>
+            </div>
+        </a>
+
+        <a href="etudiants.html?filiere=GE&annee=1" class="card-link">
+            <div class="filter-card">
+                <i class="fa fa-leaf"></i>
+                <span>Génie d’environnement<br><small>1ère année</small></span>
+            </div>
+        </a>
+
+        <a href="etudiants.html?filiere=GE&annee=2" class="card-link">
+            <div class="filter-card">
+                <i class="fa fa-leaf"></i>
+                <span>Génie d’environnement<br><small>2ème année</small></span>
+            </div>
+        </a>
+
+        <a href="etudiants.html?filiere=GE&annee=Licence" class="card-link">
+            <div class="filter-card">
+                <i class="fa fa-graduation-cap"></i>
+                <span>Génie d’environnement<br><small>Licence</small></span>
+            </div>
+        </a>
+
+        <a href="etudiants.html?filiere=MG&annee=1" class="card-link">
+            <div class="filter-card">
+                <i class="fa fa-briefcase"></i>
+                <span>Management & Gestion<br><small>1ère année</small></span>
+            </div>
+        </a>
+
+        <a href="etudiants.html?filiere=MG&annee=2" class="card-link">
+            <div class="filter-card">
+                <i class="fa fa-briefcase"></i>
+                <span>Management & Gestion<br><small>2ème année</small></span>
+            </div>
+        </a>
+
+        <a href="etudiants.html?filiere=MG&annee=Licence" class="card-link">
+            <div class="filter-card">
+                <i class="fa fa-graduation-cap"></i>
+                <span>Management & Gestion<br><small>Licence</small></span>
+            </div>
+        </a>
+
+    </main>
+</div>
+
+</body>
+</html>
